@@ -1,6 +1,6 @@
-import { useAuth } from '@clerk/tanstack-react-start'
+import { authClient, getToken } from '@/lib/auth-client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
 
 import { AppLayout } from '@/components/app-nav'
@@ -46,13 +46,13 @@ const inputClass =
   'w-28 rounded-lg border border-input bg-transparent px-3 py-2 text-sm text-right text-foreground focus:outline-none focus:ring-2 focus:ring-ring tabular-nums'
 
 function Settings() {
-  const { getToken } = useAuth()
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
 
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const token = await getToken()
+      const token = getToken()
       return apiFetch<Profile | null>(token!, '/profile')
     },
   })
@@ -60,7 +60,7 @@ function Settings() {
   const { data: targets, isLoading: targetsLoading } = useQuery({
     queryKey: ['targets'],
     queryFn: async () => {
-      const token = await getToken()
+      const token = getToken()
       return apiFetch<Targets | null>(token!, '/targets')
     },
   })
@@ -112,7 +112,7 @@ function Settings() {
     isSuccess: profileSuccess,
   } = useMutation({
     mutationFn: async () => {
-      const token = await getToken()
+      const token = getToken()
       return apiFetch<Profile>(token!, '/profile', {
         method: 'PUT',
         body: JSON.stringify({
@@ -137,8 +137,8 @@ function Settings() {
     isSuccess: targetsSuccess,
   } = useMutation({
     mutationFn: async () => {
-      const token = await getToken()
-      return apiFetch(token!, '/targets', {
+      const token = getToken()
+      return apiFetch(token,'/targets', {
         method: 'PUT',
         body: JSON.stringify({
           calorieTarget: targetForm.calorieTarget ? Number(targetForm.calorieTarget) : null,
@@ -393,6 +393,20 @@ function Settings() {
                 className="w-full sm:w-auto"
               >
                 {targetsPending ? 'Saving…' : 'Save targets'}
+              </Button>
+            </div>
+
+            <div className="pt-2">
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  await authClient.signOut()
+                  localStorage.removeItem('bearer_token')
+                  navigate({ to: '/sign-in' })
+                }}
+                className="w-full sm:w-auto text-destructive border-destructive/40 hover:bg-destructive/10"
+              >
+                Sign out
               </Button>
             </div>
           </>

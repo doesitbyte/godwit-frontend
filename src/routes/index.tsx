@@ -1,4 +1,4 @@
-import { useAuth } from '@clerk/tanstack-react-start'
+import { getToken } from '@/lib/auth-client'
 import { AnimatePresence, motion } from 'motion/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
@@ -20,7 +20,6 @@ export const Route = createFileRoute('/')({
 const todayStr = () => new Date().toISOString().split('T')[0]
 
 function Home() {
-  const { getToken } = useAuth()
   const queryClient = useQueryClient()
   const [isComposing, setIsComposing] = useState(false)
   const today = todayStr()
@@ -28,7 +27,7 @@ function Home() {
   const { data: summary } = useQuery({
     queryKey: ['summary', today],
     queryFn: async () => {
-      const token = await getToken()
+      const token = getToken()
       return apiFetch<Summary>(token!, `/logs/summary?date=${today}`)
     },
   })
@@ -36,15 +35,15 @@ function Home() {
   const { data: logs = [] } = useQuery({
     queryKey: ['logs', 'today', today],
     queryFn: async () => {
-      const token = await getToken()
+      const token = getToken()
       return apiFetch<LogEntry[]>(token!, `/logs?date=${today}&limit=100`)
     },
   })
 
   const { mutate: submitLog, isPending, error } = useMutation({
     mutationFn: async ({ text, date }: { text: string; date: string }) => {
-      const token = await getToken()
-      return apiFetch(token!, '/logs', {
+      const token = getToken()
+      return apiFetch(token,'/logs', {
         method: 'POST',
         body: JSON.stringify({ text, date }),
       })

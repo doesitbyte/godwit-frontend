@@ -1,4 +1,4 @@
-import { useAuth } from '@clerk/tanstack-react-start'
+import { getToken } from '@/lib/auth-client'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
@@ -14,15 +14,14 @@ export const Route = createFileRoute('/history/$logId')({
 
 function LogDetail() {
   const { logId } = Route.useParams()
-  const { getToken } = useAuth()
   const navigate = useNavigate()
 
   const { data, isLoading } = useInfiniteQuery({
     queryKey: ['logs', 'history'],
     queryFn: async ({ pageParam }) => {
-      const token = await getToken()
+      const token = getToken()
       return apiFetchPaginated<LogEntry[]>(
-        token!,
+        token,
         `/logs?page=${pageParam}&limit=20`,
       )
     },

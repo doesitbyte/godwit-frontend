@@ -1,4 +1,3 @@
-import { ClerkProvider } from '@clerk/tanstack-react-start'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackDevtools } from '@tanstack/react-devtools'
@@ -14,16 +13,13 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: 'Godwit' },
       { name: 'description', content: 'Track your daily calories and macros by logging food in plain language.' },
-      // Open Graph
       { property: 'og:type', content: 'website' },
       { property: 'og:site_name', content: 'Godwit' },
       { property: 'og:title', content: 'Godwit' },
       { property: 'og:description', content: 'Track your daily calories and macros by logging food in plain language.' },
-      // Twitter
       { name: 'twitter:card', content: 'summary' },
       { name: 'twitter:title', content: 'Godwit' },
       { name: 'twitter:description', content: 'Track your daily calories and macros by logging food in plain language.' },
-      // PWA
       { name: 'theme-color', content: '#09090b' },
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
@@ -54,11 +50,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <ClerkProvider>
-          <QueryClientProvider client={queryClient}>
-            {children}
-          </QueryClientProvider>
-        </ClerkProvider>
+        <QueryClientProvider client={queryClient}>
+          {children}
+        </QueryClientProvider>
         <TanStackDevtools
           config={{ position: 'bottom-right' }}
           plugins={[{ name: 'Tanstack Router', render: <TanStackRouterDevtoolsPanel /> }]}

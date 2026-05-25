@@ -7,6 +7,11 @@ type Pagination = {
   totalPages: number
 }
 
+function handleUnauthorized() {
+  localStorage.removeItem('bearer_token')
+  window.location.href = '/sign-in'
+}
+
 export async function apiFetch<T>(token: string, path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
@@ -16,6 +21,10 @@ export async function apiFetch<T>(token: string, path: string, options?: Request
       ...options?.headers,
     },
   })
+  if (res.status === 401) {
+    handleUnauthorized()
+    throw new Error('Unauthorized')
+  }
   const json = (await res.json()) as {
     success: boolean
     data: T
@@ -35,6 +44,10 @@ export async function apiFetchPaginated<T>(
       Authorization: `Bearer ${token}`,
     },
   })
+  if (res.status === 401) {
+    handleUnauthorized()
+    throw new Error('Unauthorized')
+  }
   const json = (await res.json()) as {
     success: boolean
     data: T

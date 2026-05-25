@@ -12,9 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as CallbackRouteImport } from './routes/callback'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HistoryIndexRouteImport } from './routes/history.index'
-import { Route as SignInSsoCallbackRouteImport } from './routes/sign-in_.sso-callback'
 import { Route as HistoryLogIdRouteImport } from './routes/history.$logId'
 
 const SignInRoute = SignInRouteImport.update({
@@ -32,6 +32,11 @@ const HistoryRoute = HistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CallbackRoute = CallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -42,11 +47,6 @@ const HistoryIndexRoute = HistoryIndexRouteImport.update({
   path: '/',
   getParentRoute: () => HistoryRoute,
 } as any)
-const SignInSsoCallbackRoute = SignInSsoCallbackRouteImport.update({
-  id: '/sign-in_/sso-callback',
-  path: '/sign-in/sso-callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HistoryLogIdRoute = HistoryLogIdRouteImport.update({
   id: '/$logId',
   path: '/$logId',
@@ -55,66 +55,66 @@ const HistoryLogIdRoute = HistoryLogIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/callback': typeof CallbackRoute
   '/history': typeof HistoryRouteWithChildren
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/history/$logId': typeof HistoryLogIdRoute
-  '/sign-in/sso-callback': typeof SignInSsoCallbackRoute
   '/history/': typeof HistoryIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/callback': typeof CallbackRoute
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/history/$logId': typeof HistoryLogIdRoute
-  '/sign-in/sso-callback': typeof SignInSsoCallbackRoute
   '/history': typeof HistoryIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/callback': typeof CallbackRoute
   '/history': typeof HistoryRouteWithChildren
   '/settings': typeof SettingsRoute
   '/sign-in': typeof SignInRoute
   '/history/$logId': typeof HistoryLogIdRoute
-  '/sign-in_/sso-callback': typeof SignInSsoCallbackRoute
   '/history/': typeof HistoryIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/callback'
     | '/history'
     | '/settings'
     | '/sign-in'
     | '/history/$logId'
-    | '/sign-in/sso-callback'
     | '/history/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/callback'
     | '/settings'
     | '/sign-in'
     | '/history/$logId'
-    | '/sign-in/sso-callback'
     | '/history'
   id:
     | '__root__'
     | '/'
+    | '/callback'
     | '/history'
     | '/settings'
     | '/sign-in'
     | '/history/$logId'
-    | '/sign-in_/sso-callback'
     | '/history/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CallbackRoute: typeof CallbackRoute
   HistoryRoute: typeof HistoryRouteWithChildren
   SettingsRoute: typeof SettingsRoute
   SignInRoute: typeof SignInRoute
-  SignInSsoCallbackRoute: typeof SignInSsoCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -140,6 +140,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/callback': {
+      id: '/callback'
+      path: '/callback'
+      fullPath: '/callback'
+      preLoaderRoute: typeof CallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -153,13 +160,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/history/'
       preLoaderRoute: typeof HistoryIndexRouteImport
       parentRoute: typeof HistoryRoute
-    }
-    '/sign-in_/sso-callback': {
-      id: '/sign-in_/sso-callback'
-      path: '/sign-in/sso-callback'
-      fullPath: '/sign-in/sso-callback'
-      preLoaderRoute: typeof SignInSsoCallbackRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/history/$logId': {
       id: '/history/$logId'
@@ -186,10 +186,10 @@ const HistoryRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CallbackRoute: CallbackRoute,
   HistoryRoute: HistoryRouteWithChildren,
   SettingsRoute: SettingsRoute,
   SignInRoute: SignInRoute,
-  SignInSsoCallbackRoute: SignInSsoCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

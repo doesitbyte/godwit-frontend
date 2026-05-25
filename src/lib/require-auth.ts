@@ -1,8 +1,6 @@
-import { auth } from '@clerk/tanstack-react-start/server'
 import { redirect } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
 
-export const requireAuth = createServerFn().handler(async () => {
-  const { isAuthenticated } = await auth()
-  if (!isAuthenticated) throw redirect({ to: '/sign-in' })
-})
+export const requireAuth = () => {
+  if (typeof window === 'undefined') return
+  if (!localStorage.getItem('bearer_token')) throw redirect({ to: '/sign-in' })
+}

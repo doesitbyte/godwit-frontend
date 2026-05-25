@@ -1,4 +1,4 @@
-import { useAuth } from '@clerk/tanstack-react-start'
+import { getToken } from '@/lib/auth-client'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -20,7 +20,6 @@ type DayStatus = 'under' | 'over' | 'none'
 type DayData = { calories: number; status: DayStatus }
 
 function History() {
-  const { getToken } = useAuth()
   const navigate = useNavigate()
   const [viewDate, setViewDate] = useState(() => new Date())
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
@@ -34,16 +33,16 @@ function History() {
   const { data: monthLogs = [] } = useQuery({
     queryKey: ['logs', 'month', year, month],
     queryFn: async () => {
-      const token = await getToken()
-      return apiFetch<LogEntry[]>(token!, `/logs?from=${firstDay}&to=${lastDay}&limit=100`)
+      const token = getToken()
+      return apiFetch<LogEntry[]>(token, `/logs?from=${firstDay}&to=${lastDay}&limit=100`)
     },
   })
 
   const { data: targets } = useQuery({
     queryKey: ['targets'],
     queryFn: async () => {
-      const token = await getToken()
-      return apiFetch<Targets | null>(token!, '/targets')
+      const token = getToken()
+      return apiFetch<Targets | null>(token, '/targets')
     },
   })
 
@@ -51,8 +50,8 @@ function History() {
     useInfiniteQuery({
       queryKey: ['logs', 'history'],
       queryFn: async ({ pageParam }) => {
-        const token = await getToken()
-        return apiFetchPaginated<LogEntry[]>(token!, `/logs?page=${pageParam}&limit=20`)
+        const token = getToken()
+        return apiFetchPaginated<LogEntry[]>(token, `/logs?page=${pageParam}&limit=20`)
       },
       getNextPageParam: (lastPage) => {
         const { page, totalPages } = lastPage.pagination
